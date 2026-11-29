@@ -10,9 +10,9 @@ import os
 from datetime import datetime
 
 # Configuration
-JSON_FILE = "genesis_games_blastem.json"
-OUTPUT_HTML = "genesis_games_blastem.html"
-PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/gamecube-cover-default.png"
+JSON_FILE = "genesis-games.json"
+OUTPUT_HTML = "index.html"
+PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/genesis-cover-default.png"
 RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/tree/master/Named_Boxarts"
 
 def load_games_data():
