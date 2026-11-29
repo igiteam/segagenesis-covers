@@ -56,17 +56,17 @@ def generate_html(games):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sega Genesis Games Collection</title>
 
-  <link rel="icon" href="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" sizes="180x180">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" sizes="192x192">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" sizes="512x512">
+  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="512x512">
   <meta itemprop="name" content="Sega Genesis Games Collection">
   <meta property="og:title" content="Sega Genesis Games Collection">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
   <meta name="twitter:title" content="Sega Genesis Games Collection">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="180x180">
 
   <style>
     body {{
@@ -236,13 +236,13 @@ def generate_html(games):
 <body>
   <div id="saved-search-container">
     <div class="search-row">
-      <img src="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-icon.png" class="icon" alt="Sega Genesis logo">
+      <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" class="icon" alt="Sega Genesis logo">
       <input type="text" id="saved-search-input" placeholder="Search games...">
       <a href="https://www.ppsspp.org/" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/sega-genesis-controller.png" class="icon" alt="Sega Genesis">
+        <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-controller.png" class="icon" alt="Sega Genesis">
       </a>
       <a href="https://cdn.sdappnet.cloud/rtx/sega-genesis_magazine.html" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/sega-genesis_magazine.png" class="icon" alt="Sega Genesis Magazine">
+        <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-magazine.png" class="icon" alt="Sega Genesis Magazine">
       </a>
     </div>
     <div id="saved-results-count"></div>
@@ -315,7 +315,7 @@ def generate_html(games):
 
         if (url_path) {{
           const link = document.createElement('a');
-          link.href = 'https://meyt.netlify.app/search/' + url_path + ' sega genesis';
+          link.href = 'https://meyt.macosxjs.com/search/' + url_path + ' sega genesis';
           link.className = 'title-card-link';
           link.rel = 'noopener noreferrer';
           link.target = '_blank';
