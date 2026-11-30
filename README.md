@@ -1,8 +1,3 @@
-# sega_genesis_games
+# sega genesis games covers
 
-```
-python3 -m venv venv
-source venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-```
+[https://segagenesisgames.macosxjs.com](https://segagenesisgames.macosxjs.com)
