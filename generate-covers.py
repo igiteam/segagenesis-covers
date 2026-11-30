@@ -7,7 +7,6 @@ Shows title as text overlay when image fails to load
 
 import json
 import os
-from datetime import datetime
 
 # Configuration
 JSON_FILE = "genesis-games.json"
@@ -15,39 +14,40 @@ OUTPUT_HTML = "index.html"
 PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/genesis-cover-default.png"
 RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/tree/master/Named_Boxarts"
 
+
 def load_games_data():
     """Load games from JSON file and remove duplicates by TITLE"""
     if not os.path.exists(JSON_FILE):
         print(f"❌ Error: {JSON_FILE} not found!")
         print("Please run the cover downloader first to generate the JSON file.")
         return None
-    
-    with open(JSON_FILE, 'r', encoding='utf-8') as f:
+
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
         games = json.load(f)
-    
+
     # Remove duplicates by TITLE (keep first occurrence)
     seen_titles = set()
     unique_games = []
     for game in games:
-        title = game['title'].lower().strip()
-        if title not in seen_titles:
+        title = str(game.get("title", "")).lower().strip()
+        if title and title not in seen_titles:
             seen_titles.add(title)
             unique_games.append(game)
-    
+
     if len(unique_games) < len(games):
         print(f"✅ Removed {len(games) - len(unique_games)} duplicates by title")
-    
+
     print(f"✅ Loaded {len(unique_games)} unique games from {JSON_FILE}")
     return unique_games
 
+
 def generate_html(games):
     """Generate the grid website HTML"""
-    
-    games.sort(key=lambda x: x['title'].lower())
-    
+
+    games.sort(key=lambda x: str(x.get("title", "")).lower())
+
     total_games = len(games)
-    with_2d = sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)
-    
+
     html = f"""<!DOCTYPE html>
 <html lang="en">
 
@@ -178,7 +178,9 @@ def generate_html(games):
     /* Search container */
     #saved-search-container {{
       position: sticky;
+      top: 0;
       z-index: 10000;
+      background-color: #1a1a1a;
       margin-left: auto;
       margin-right: auto;
       margin: 8px 0px;
@@ -223,10 +225,6 @@ def generate_html(games):
       display: none !important;
     }}
 
-    .title-card.image-failed {{
-      display: none !important;
-    }}
-
     .title-card-link.hidden-game {{
       display: none !important;
     }}
@@ -237,11 +235,11 @@ def generate_html(games):
   <div id="saved-search-container">
     <div class="search-row">
       <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" class="icon" alt="Sega Genesis logo">
-      <input type="text" id="saved-search-input" placeholder="Search games...">
-      <a href="https://www.ppsspp.org/" target="_blank">
+      <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)">
+      <a href="https://www.retrodev.com/blastem/" target="_blank">
         <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-controller.png" class="icon" alt="Sega Genesis">
       </a>
-      <a href="https://cdn.sdappnet.cloud/rtx/sega-genesis_magazine.html" target="_blank">
+      <a href="https://igiteam.github.io/segagenesismagazines" target="_blank">
         <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-magazine.png" class="icon" alt="Sega Genesis Magazine">
       </a>
     </div>
@@ -251,29 +249,42 @@ def generate_html(games):
   <div class="row" id="results">
 """
 
+    safe_placeholder = PLACEHOLDER_IMAGE.replace('"', "&quot;")
+
     for game in games:
-        title = game['title'].replace('"', '&quot;')
-        
-        if game['cover_url'] != PLACEHOLDER_IMAGE:
-            cover_url = game['cover_url']
+        title = str(game.get("title", "")).replace('"', "&quot;")
+        raw_cover = str(game.get("cover_url") or "").strip()
+
+        if raw_cover and raw_cover != PLACEHOLDER_IMAGE:
+            cover_url = raw_cover.replace('"', "&quot;")
             has_real_cover = True
         else:
-            cover_url = PLACEHOLDER_IMAGE
+            cover_url = safe_placeholder
             has_real_cover = False
-        
+
         # If no real cover, show title overlay immediately
         title_display = "flex" if not has_real_cover else "none"
-        
+
         html += f"""
         <div class="col px-1 mb-4 title-card" data-title-name="{title}" data-title-status="Play">
-          <a target="_blank" rel="norefferer" href="https://github.com/igiteam/segagenesis-covers">
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/segagenesis-covers">
             <div class="mx-auto title-card-container">
               <div class="title-card-image-container" style="position: relative;">
                 <img
                   src="{cover_url}"
                   loading="lazy"
                   title="{title}"
-                  onerror="this.closest('.title-card').classList.add('image-failed');">
+                  data-fallback-src="{safe_placeholder}"
+                  onerror="
+                    if (!this.dataset.fallbackApplied) {{
+                      this.dataset.fallbackApplied = '1';
+                      if (this.dataset.fallbackSrc && this.src !== this.dataset.fallbackSrc) {{
+                        this.src = this.dataset.fallbackSrc;
+                      }}
+                      const fb = this.parentNode.querySelector('.fallback-title');
+                      if (fb) fb.style.display = 'flex';
+                    }}
+                  ">
                 <div class="fallback-title" style="display: {title_display};">{title}</div>
               </div>
               <div class="fill-color-Playable card-body text-center py-1 my-0"><small><strong>Play</strong></small></div>
@@ -285,11 +296,13 @@ def generate_html(games):
   </div>
 
   <script>
+    const searchInput = document.getElementById('saved-search-input');
+    const resultsCount = document.getElementById('saved-results-count');
+
     // Convert title cards to links for search
     function wrapCardsWithLinks() {{
       document.querySelectorAll('.title-card').forEach(card => {{
-        // Skip if image failed
-        if (card.classList.contains('image-failed')) return;
+        if (card.parentElement?.classList.contains('title-card-link')) return;
 
         const title = card.getAttribute('data-title-name');
         const status = card.getAttribute('data-title-status');
@@ -319,7 +332,7 @@ def generate_html(games):
           link.className = 'title-card-link';
           link.rel = 'noopener noreferrer';
           link.target = '_blank';
-          
+
           if (title) link.setAttribute('data-title-name', title);
           if (status) link.setAttribute('data-title-status', status);
 
@@ -329,44 +342,77 @@ def generate_html(games):
       }});
     }}
 
-    // Run link wrapping after a delay
-    setTimeout(wrapCardsWithLinks, 500);
+    // Keep ?search= synced with the input bar in real time
+    function syncSearchParamToUrl(rawValue) {{
+      try {{
+        const url = new URL(window.location.href);
+        const trimmed = rawValue.trim();
+        if (trimmed) {{
+          url.searchParams.set('search', trimmed);
+        }} else {{
+          url.searchParams.delete('search');
+        }}
+        window.history.replaceState(null, '', url.toString());
+      }} catch (err) {{
+        // Ignore history restrictions if opened in restricted context
+      }}
+    }}
 
-    // Search functionality - target title-card-link elements
-    document.getElementById('saved-search-input').addEventListener('input', function (e) {{
-      const searchTerm = e.target.value.toLowerCase();
+    // Apply search filter and optionally update URL query string
+    function applySearchFilter(rawValue, updateUrl = true) {{
+      const searchTerm = rawValue.toLowerCase().trim();
       const links = document.querySelectorAll('.title-card-link');
       let count = 0;
 
+      if (updateUrl) {{
+        syncSearchParamToUrl(rawValue);
+      }}
+
       links.forEach(link => {{
-        const title = link.getAttribute('data-title-name') || '';
-        
-        if (title.toLowerCase().includes(searchTerm) && searchTerm) {{
+        const title = (link.getAttribute('data-title-name') || '').toLowerCase();
+        if (!searchTerm) {{
+          link.classList.remove('hidden-game');
+        }} else if (title.includes(searchTerm)) {{
           link.classList.remove('hidden-game');
           count++;
-        }} else if (searchTerm) {{
-          link.classList.add('hidden-game');
         }} else {{
-          link.classList.remove('hidden-game');
+          link.classList.add('hidden-game');
         }}
       }});
 
-      document.getElementById('saved-results-count').textContent =
+      resultsCount.textContent =
         searchTerm ? `Found ${{count}} game${{count !== 1 ? 's' : ''}}` : '';
-    }});
+    }}
 
-    // Keyboard shortcut
-    document.addEventListener('keydown', function(e) {{
-      if (e.key === '/' && !document.getElementById('saved-search-input').matches(':focus')) {{
-        e.preventDefault();
-        document.getElementById('saved-search-input').focus();
+    function applySearchFromUrl() {{
+      const params = new URLSearchParams(window.location.search);
+      const initialSearch = params.get('search');
+      if (initialSearch && initialSearch.trim() !== '') {{
+        searchInput.value = initialSearch;
+        applySearchFilter(initialSearch, false);
       }}
+    }}
+
+    // Wrap cards immediately and once more after short delay for any late DOM nodes
+    wrapCardsWithLinks();
+    setTimeout(wrapCardsWithLinks, 200);
+    applySearchFromUrl();
+
+    // Real-time search + URL sync
+    searchInput.addEventListener('input', function (e) {{
+      applySearchFilter(e.target.value, true);
     }});
 
-    // Initial hide of any images that already failed
-    document.querySelectorAll('.title-card img').forEach(img => {{
-      if (img.complete && img.naturalHeight === 0) {{
-        img.closest('.title-card').classList.add('image-failed');
+    // Keyboard shortcuts: '/' focuses search, 'Escape' clears search and URL param
+    document.addEventListener('keydown', function(e) {{
+      if (e.key === '/' && document.activeElement !== searchInput) {{
+        e.preventDefault();
+        searchInput.focus();
+      }}
+      if (e.key === 'Escape' && document.activeElement === searchInput) {{
+        searchInput.value = '';
+        applySearchFilter('', true);
+        searchInput.blur();
       }}
     }});
   </script>
@@ -377,24 +423,26 @@ def generate_html(games):
 
     return html
 
+
 def main():
     print("🎮 Sega Genesis Games Grid Generator (Xemu Style)")
     print("=" * 50)
-    
+
     games = load_games_data()
     if not games:
         return
-    
+
     print("🔄 Generating grid website...")
     html_content = generate_html(games)
-    
-    with open(OUTPUT_HTML, 'w', encoding='utf-8') as f:
+
+    with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(html_content)
-    
+
     print(f"✅ Website generated: {OUTPUT_HTML}")
     print(f"\n📊 Statistics:")
     print(f"   - Total games: {len(games)}")
-    print(f"   - With covers: {sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)}")
+    print(f"   - With covers: {sum(1 for g in games if g.get('cover_url') != PLACEHOLDER_IMAGE)}")
+
 
 if __name__ == "__main__":
     main()
