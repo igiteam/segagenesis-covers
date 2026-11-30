@@ -11,7 +11,7 @@ import os
 # Configuration
 JSON_FILE = "genesis-games.json"
 OUTPUT_HTML = "index.html"
-PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/genesis-cover-default.png"
+PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/sega-genesis-cover-default.png"
 RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/tree/master/Named_Boxarts"
 
 
