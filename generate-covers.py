@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-snes Games Grid Generator
-Creates an Xemu-style grid website from your snes games JSON
+genesis_games_blastem Games Grid Generator
+Creates an Xemu-style grid website from your genesis_games_blastem games JSON
 Shows title as text overlay when image fails to load
 """
 
@@ -9,10 +9,10 @@ import json
 import os
 
 # Configuration
-JSON_FILE = "snes-games.json"
+JSON_FILE = "genesis-games.json"
 OUTPUT_HTML = "index.html"
-PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/master/snes-cover-default.png"
-RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/snes-covers/tree/master/covers"
+PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/master/sega-genesis-cover-default.png"
+RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/segagenesis-covers/tree/master/Named_Boxarts"
 
 
 def load_games_data():
@@ -56,31 +56,37 @@ def generate_html(games):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1a1a1a">
-  <meta name="description" content="Browse and search {total_games} SNES game covers with instant filtering, zoom, and saved scroll position.">
-  <title>SNES Games Collection - {total_games} Games</title>
+  <meta name="description" content="Browse and search {total_games} Sega Genesis game covers with instant filtering, zoom, and saved scroll position.">
+  <title>Sega Genesis Games Collection - {total_games} Games</title>
 
-  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png" sizes="180x180">
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png" sizes="192x192">
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png" sizes="512x512">
-  <meta itemprop="name" content="SNES Games Collection">
-  <meta property="og:title" content="SNES Games Collection - {total_games} Games">
-  <meta property="og:description" content="Browse and search {total_games} SNES game covers with instant filtering, zoom, and saved scroll position.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png">
+  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" sizes="512x512">
+  <meta itemprop="name" content="Sega Genesis Games Collection">
+  <meta property="og:title" content="Sega Genesis Games Collection - {total_games} Games">
+  <meta property="og:description" content="Browse and search {total_games} Sega Genesis game covers with instant filtering, zoom, and saved scroll position.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
-  <meta name="twitter:title" content="SNES Games Collection - {total_games} Games">
+  <meta name="twitter:title" content="Sega Genesis Games Collection - {total_games} Games">
   <meta name="twitter:card" content="summary_large_image">
 
   <style>
     :root {{
       --zoom: 1;
+      color-scheme: dark;
     }}
 
     *, *::before, *::after {{
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }}
+
+    html {{
+      scrollbar-width: thin;
+      scrollbar-color: #3a3a3a #141414;
     }}
 
     html, body {{
@@ -94,9 +100,28 @@ def generate_html(games):
       overflow-x: hidden;
     }}
 
+    ::-webkit-scrollbar {{
+      width: 10px;
+      height: 10px;
+    }}
+
+    ::-webkit-scrollbar-track {{
+      background: #141414;
+    }}
+
+    ::-webkit-scrollbar-thumb {{
+      background: #3a3a3a;
+      border-radius: 6px;
+      border: 2px solid #141414;
+    }}
+
+    ::-webkit-scrollbar-thumb:hover {{
+      background: #555555;
+    }}
+
     #results {{
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--zoom)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(calc(200px * var(--zoom)), 1fr));
       gap: calc(6px * var(--zoom));
       width: 100%;
       margin: 0;
@@ -132,7 +157,7 @@ def generate_html(games):
 
     .title-card-image-container {{
       width: 100%;
-      aspect-ratio: 4/3;
+      aspect-ratio: 3/4.1;
       overflow: hidden;
       position: relative;
       background-color: #1a1a1a;
@@ -349,15 +374,13 @@ def generate_html(games):
 <body>
   <div id="saved-search-container">
     <div class="search-row">
-      <a href="https://www.retrodev.com/blastem/" target="_blank" rel="noopener noreferrer">
-        <img src="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-icon.png" class="icon" alt="SNES logo">
-      </a>
+      <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-icon.png" class="icon" alt="Sega Genesis logo">
       <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)" autocomplete="off">
-      <a href="https://www.alibaba.com/product-detail/8Bitdo-M30-2-4G-Wireless-Gamepad_1600835594531.html" target="_blank" rel="noopener noreferrer">
-        <img src="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-controller.png" class="icon" alt="SNES">
+      <a href="https://www.retrodev.com/blastem/" target="_blank" rel="noopener noreferrer">
+        <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-controller.png" class="icon" alt="Sega Genesis">
       </a>
-      <a href="https://igiteam.github.io/snesmagazines" target="_blank" rel="noopener noreferrer">
-        <img src="https://raw.githubusercontent.com/igiteam/snes-covers/refs/heads/main/snes-magazine.png" class="icon" alt="SNES Magazine">
+      <a href="https://igiteam.github.io/segagenesismagazines" target="_blank" rel="noopener noreferrer">
+        <img src="https://raw.githubusercontent.com/igiteam/segagenesis-covers/refs/heads/main/sega-genesis-magazine.png" class="icon" alt="Sega Genesis Magazine">
       </a>
     </div>
     <div id="saved-results-count"></div>
@@ -382,7 +405,7 @@ def generate_html(games):
 
         html += f"""
         <div class="col px-1 mb-4 title-card" data-title-name="{title}" data-title-status="Play">
-          <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/snes-covers">
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/segagenesis-covers">
             <div class="mx-auto title-card-container">
               <div class="title-card-image-container">
                 <img
@@ -434,8 +457,8 @@ def generate_html(games):
     const zoomValueEl = document.getElementById('zoom-value');
     const scrollTopBtn = document.getElementById('scroll-top');
 
-    const ZOOM_STORAGE_KEY = 'snes-games-grid-zoom';
-    const SCROLL_STORAGE_KEY = 'snes-games-scroll-y';
+    const ZOOM_STORAGE_KEY = 'genesis-games-grid-zoom';
+    const SCROLL_STORAGE_KEY = 'genesis-games-scroll-y';
 
     let currentZoom = 100;
     let isRestoringScroll = false;
@@ -520,160 +543,3 @@ def generate_html(games):
 
         let url_path = '';
         if (title) {{
-          url_path = title
-            .toLowerCase()
-            .replace(/[^\\w\\s-]/g, '')
-            .replace(/\\s+/g, '-')
-            .replace(/-+/g, '-')
-            .replace(/^-|-$/g, '');
-        }}
-
-        if (url_path) {{
-          const link = document.createElement('a');
-          link.href = 'https://meyt.netlify.app/search/' + url_path + ' SNES';
-          link.className = 'title-card-link';
-          link.rel = 'noopener noreferrer';
-          link.target = '_blank';
-
-          if (title) link.setAttribute('data-title-name', title);
-          if (status) link.setAttribute('data-title-status', status);
-
-          card.parentNode.insertBefore(link, card);
-          link.appendChild(card);
-        }}
-      }});
-    }}
-
-    // Keep ?search= synced with the input bar in real time
-    function syncSearchParamToUrl(rawValue) {{
-      try {{
-        const url = new URL(window.location.href);
-        const trimmed = rawValue.trim();
-        if (trimmed) {{
-          url.searchParams.set('search', trimmed);
-        }} else {{
-          url.searchParams.delete('search');
-        }}
-        window.history.replaceState(null, '', url.toString());
-      }} catch (err) {{
-        // Ignore history restrictions if opened in restricted context
-      }}
-    }}
-
-    // Apply search filter and optionally update URL query string
-    function applySearchFilter(rawValue, updateUrl = true) {{
-      const searchTerm = rawValue.toLowerCase().trim();
-      const links = document.querySelectorAll('.title-card-link');
-      let count = 0;
-
-      if (updateUrl) {{
-        syncSearchParamToUrl(rawValue);
-      }}
-
-      links.forEach(link => {{
-        const title = (link.getAttribute('data-title-name') || '').toLowerCase();
-
-        if (!searchTerm) {{
-          link.classList.remove('hidden-game');
-        }} else if (title.includes(searchTerm)) {{
-          link.classList.remove('hidden-game');
-          count++;
-        }} else {{
-          link.classList.add('hidden-game');
-        }}
-      }});
-
-      resultsCount.textContent =
-        searchTerm ? `Found ${{count}} game${{count !== 1 ? 's' : ''}}` : '';
-
-      if (!searchTerm) {{
-        restoreSavedScrollPosition();
-      }}
-    }}
-
-    function applySearchFromUrl() {{
-      const params = new URLSearchParams(window.location.search);
-      const initialSearch = params.get('search');
-      if (initialSearch && initialSearch.trim() !== '') {{
-        searchInput.value = initialSearch;
-        applySearchFilter(initialSearch, false);
-        return true;
-      }}
-      return false;
-    }}
-
-    wrapCardsWithLinks();
-    loadSavedZoom();
-    if (!applySearchFromUrl()) {{
-      restoreSavedScrollPosition();
-    }}
-
-    if (zoomSlider) {{
-      zoomSlider.addEventListener('input', (e) => {{
-        applyZoom(e.target.value);
-      }});
-    }}
-
-    if (scrollTopBtn) {{
-      scrollTopBtn.addEventListener('click', () => {{
-        clearSavedScrollPosition();
-        window.scrollTo({{ top: 0, behavior: 'smooth' }});
-      }});
-    }}
-
-    window.addEventListener('scroll', () => {{
-      if (isRestoringScroll) return;
-      clearTimeout(scrollSaveTimer);
-      scrollSaveTimer = setTimeout(saveScrollPosition, 120);
-    }}, {{ passive: true }});
-
-    window.addEventListener('pagehide', saveScrollPosition);
-
-    // Real-time search + URL sync
-    searchInput.addEventListener('input', function (e) {{
-      applySearchFilter(e.target.value, true);
-    }});
-
-    // Keyboard shortcuts: '/' focuses search, 'Escape' clears search and URL param
-    document.addEventListener('keydown', function(e) {{
-      if (e.key === '/' && document.activeElement !== searchInput) {{
-        e.preventDefault();
-        searchInput.focus();
-      }}
-      if (e.key === 'Escape' && document.activeElement === searchInput) {{
-        searchInput.value = '';
-        applySearchFilter('', true);
-        searchInput.blur();
-      }}
-    }});
-  </script>
-</body>
-
-</html>
-"""
-
-    return html
-
-
-def main():
-    print("🎮 SNES Games Grid Generator (Xemu Style)")
-    print("=" * 50)
-
-    games = load_games_data()
-    if not games:
-        return
-
-    print("🔄 Generating grid website...")
-    html_content = generate_html(games)
-
-    with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
-        f.write(html_content)
-
-    print(f"✅ Website generated: {OUTPUT_HTML}")
-    print(f"\n📊 Statistics:")
-    print(f"   - Total games: {len(games)}")
-    print(f"   - With covers: {sum(1 for g in games if g.get('cover_url') != PLACEHOLDER_IMAGE)}")
-
-
-if __name__ == "__main__":
-    main()
